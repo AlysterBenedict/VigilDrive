@@ -1,0 +1,61 @@
+{
+  "ensemble_run_id": "run_8_champion_ensemble",
+  "name": "VigilDrive Champion Multi-Family Ensemble",
+  "default_tta": false,
+  "members": [
+    {
+      "run_id": "run_1_convnext_small_384",
+      "name": "ConvNeXt-Small (IN-22k -> 384px)",
+      "backbone": "convnext_small.fb_in22k_ft_in1k_384",
+      "img_size": 384,
+      "checkpoint": "ml/artifacts/run_1_convnext_small_384.pt",
+      "temperature_raw": 0.7248,
+      "temperature_tta": 0.7268,
+      "individual_tta_accuracy": 0.922951,
+      "individual_log_loss": 0.267447,
+      "params_millions": 49.46,
+      "weight": 0.1493
+    },
+    {
+      "run_id": "run_2_eva02_small_336",
+      "name": "EVA-02 Small (MIM IN-22k -> 336px)",
+      "backbone": "eva02_small_patch14_336.mim_in22k_ft_in1k",
+      "img_size": 336,
+      "checkpoint": "ml/artifacts/run_2_eva02_small_336.pt",
+      "temperature_raw": 0.7471,
+      "temperature_tta": 0.7245,
+      "individual_tta_accuracy": 0.893115,
+      "individual_log_loss": 0.32864,
+      "params_millions": 21.75,
+      "weight": 0.2064
+    },
+    {
+      "run_id": "run_5_convnext_base_clip_ns",
+      "name": "ConvNeXt-Base CLIP LAION-2B + Noisy-Student (384px)",
+      "backbone": "convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384",
+      "img_size": 384,
+      "checkpoint": "ml/artifacts/run_5_convnext_base_clip_ns.pt",
+      "temperature_raw": 0.9174,
+      "temperature_tta": 0.9085,
+      "individual_tta_accuracy": 0.943607,
+      "individual_log_loss": 0.263138,
+      "params_millions": 87.58,
+      "weight": 0.5647
+    },
+    {
+      "run_id": "run_7_caformer_s36_ns",
+      "name": "CAFormer-S36 Hybrid + Noisy-Student (384px)",
+      "backbone": "caformer_s36.sail_in22k_ft_in1k_384",
+      "img_size": 384,
+      "checkpoint": "ml/artifacts/run_7_caformer_s36_ns.pt",
+      "temperature_raw": 0.9264,
+      "temperature_tta": 0.9226,
+      "individual_tta_accuracy": 0.932131,
+      "individual_log_loss": 0.294857,
+      "params_millions": 36.2,
+      "weight": 0.0796
+    }
+  ],
+  "gradcam_member_run_id": "run_5_convnext_base_clip_ns",
+  "fast_single_member_run_id": "run_5_convnext_base_clip_ns"
+}

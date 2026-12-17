@@ -1,0 +1,2089 @@
+[
+  {
+    "run_id": "run_0_legacy_cnn",
+    "iteration": 0,
+    "name": "Legacy Vanilla CNN (Driver-Disjoint Baseline)",
+    "backbone": "4-Layer Scratch CNN (64x64 Grayscale, uint8)",
+    "input_size": 64,
+    "channels": 1,
+    "params_millions": 5.65,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "reported_leaky_accuracy": 0.9823,
+    "leaked_checkpoint_fold0_acc": 0.987541,
+    "unseen_driver_accuracy": 0.542623,
+    "macro_f1": 0.537885,
+    "weighted_f1": 0.542899,
+    "log_loss": 2.675343,
+    "ece": 0.30277,
+    "tta_enabled": false,
+    "latency_ms_per_image": 0.599,
+    "device": "CPU (TensorFlow 2.21)",
+    "confusion_matrix": [
+      [
+        123,
+        1,
+        14,
+        167,
+        0,
+        5,
+        1,
+        0,
+        18,
+        17
+      ],
+      [
+        4,
+        178,
+        0,
+        62,
+        0,
+        1,
+        17,
+        4,
+        0,
+        15
+      ],
+      [
+        76,
+        19,
+        33,
+        14,
+        2,
+        8,
+        63,
+        0,
+        4,
+        57
+      ],
+      [
+        3,
+        0,
+        0,
+        316,
+        2,
+        0,
+        2,
+        0,
+        0,
+        5
+      ],
+      [
+        48,
+        2,
+        5,
+        14,
+        241,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        23,
+        0,
+        45,
+        9,
+        0,
+        247,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        75,
+        15,
+        2,
+        0,
+        4,
+        200,
+        0,
+        0,
+        1
+      ],
+      [
+        54,
+        4,
+        70,
+        2,
+        0,
+        0,
+        2,
+        153,
+        0,
+        18
+      ],
+      [
+        74,
+        13,
+        11,
+        0,
+        0,
+        0,
+        6,
+        33,
+        108,
+        42
+      ],
+      [
+        136,
+        7,
+        1,
+        56,
+        1,
+        2,
+        0,
+        5,
+        24,
+        56
+      ]
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.22363636363636363,
+        "recall": 0.3554913294797688,
+        "f1-score": 0.27455357142857145,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.5953177257525084,
+        "recall": 0.6334519572953736,
+        "f1-score": 0.6137931034482759,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.17010309278350516,
+        "recall": 0.11956521739130435,
+        "f1-score": 0.14042553191489363,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.49221183800623053,
+        "recall": 0.9634146341463414,
+        "f1-score": 0.6515463917525773,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 0.9796747967479674,
+        "recall": 0.77491961414791,
+        "f1-score": 0.8653500897666068,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 0.9216417910447762,
+        "recall": 0.7623456790123457,
+        "f1-score": 0.8344594594594594,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 0.6872852233676976,
+        "recall": 0.6535947712418301,
+        "f1-score": 0.6700167504187605,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 0.7846153846153846,
+        "recall": 0.504950495049505,
+        "f1-score": 0.6144578313253012,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.7012987012987013,
+        "recall": 0.37630662020905925,
+        "f1-score": 0.4897959183673469,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.26540284360189575,
+        "recall": 0.19444444444444445,
+        "f1-score": 0.22444889779559118,
+        "support": 288.0
+      },
+      "accuracy": 0.5426229508196722,
+      "macro avg": {
+        "precision": 0.5821187760855031,
+        "recall": 0.5338484762417883,
+        "f1-score": 0.5378847545677383,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.584296290962329,
+        "recall": 0.5426229508196722,
+        "f1-score": 0.5428994634508697,
+        "support": 3050.0
+      }
+    },
+    "notes": "Exact legacy 64x64 grayscale uint8 CNN retrained cleanly on 16 train drivers and evaluated on 4 unseen drivers. Exposes true unseen-driver accuracy vs. the original notebook's 98.23% random-split leakage."
+  },
+  {
+    "run_id": "run_1_convnext_small_384",
+    "iteration": 1,
+    "name": "ConvNeXt-Small (IN-22k -> 384px)",
+    "backbone": "convnext_small.fb_in22k_ft_in1k_384",
+    "input_size": 384,
+    "channels": 3,
+    "params_millions": 49.46,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "unseen_driver_accuracy": 0.922951,
+    "raw_single_view_accuracy": 0.920984,
+    "macro_f1": 0.922167,
+    "weighted_f1": 0.922794,
+    "log_loss": 0.267447,
+    "raw_log_loss": 0.275248,
+    "ece": 0.011929,
+    "temperature_raw": 0.7248,
+    "temperature_tta": 0.7268,
+    "tta_enabled": true,
+    "latency_ms_per_image": 21.15,
+    "tta_latency_ms_per_image": 27.912,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "confusion_matrix": [
+      [
+        282,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63
+      ],
+      [
+        1,
+        279,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        275,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        327,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        309,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        319,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        300,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        283,
+        1,
+        17
+      ],
+      [
+        3,
+        4,
+        6,
+        0,
+        1,
+        0,
+        3,
+        8,
+        252,
+        10
+      ],
+      [
+        47,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        50,
+        189
+      ]
+    ],
+    "top_confusions": [
+      {
+        "actual_id": "c0",
+        "actual_label": "Safe driving",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 63
+      },
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c8",
+        "predicted_label": "Hair and makeup",
+        "count": 50
+      },
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 47
+      },
+      {
+        "actual_id": "c7",
+        "actual_label": "Reaching behind",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 17
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 10
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c7",
+        "predicted_label": "Reaching behind",
+        "count": 8
+      }
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.8367952522255193,
+        "recall": 0.815028901734104,
+        "f1-score": 0.8257686676427526,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.9620689655172414,
+        "recall": 0.9928825622775801,
+        "f1-score": 0.9772329246935202,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.9786476868327402,
+        "recall": 0.9963768115942029,
+        "f1-score": 0.9874326750448833,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.993920972644377,
+        "recall": 0.9969512195121951,
+        "f1-score": 0.9954337899543378,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 0.9935691318327974,
+        "recall": 0.9935691318327974,
+        "f1-score": 0.9935691318327974,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 0.996875,
+        "recall": 0.9845679012345679,
+        "f1-score": 0.9906832298136646,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 0.9868421052631579,
+        "recall": 0.9803921568627451,
+        "f1-score": 0.9836065573770492,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 0.9725085910652921,
+        "recall": 0.933993399339934,
+        "f1-score": 0.9528619528619529,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.8316831683168316,
+        "recall": 0.8780487804878049,
+        "f1-score": 0.8542372881355932,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.6654929577464789,
+        "recall": 0.65625,
+        "f1-score": 0.6608391608391608,
+        "support": 288.0
+      },
+      "accuracy": 0.9229508196721311,
+      "macro avg": {
+        "precision": 0.9218403831444435,
+        "recall": 0.9228060864875932,
+        "f1-score": 0.9221665378195713,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.9229415428245222,
+        "recall": 0.9229508196721311,
+        "f1-score": 0.9227941104955579,
+        "support": 3050.0
+      }
+    },
+    "checkpoint": "ml/artifacts/run_1_convnext_small_384.pt",
+    "notes": "Iteration 1: Modern pure ConvNet with IN-22k pretraining, Multi-Sample Dropout, BF16 AMP, LLRD, Mixup/CutMix, EMA, no horizontal flip."
+  },
+  {
+    "run_id": "run_2_eva02_small_336",
+    "iteration": 2,
+    "name": "EVA-02 Small (MIM IN-22k -> 336px)",
+    "backbone": "eva02_small_patch14_336.mim_in22k_ft_in1k",
+    "input_size": 336,
+    "channels": 3,
+    "params_millions": 21.75,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "unseen_driver_accuracy": 0.893115,
+    "raw_single_view_accuracy": 0.881311,
+    "macro_f1": 0.890099,
+    "weighted_f1": 0.890949,
+    "log_loss": 0.32864,
+    "raw_log_loss": 0.360534,
+    "ece": 0.014141,
+    "temperature_raw": 0.7471,
+    "temperature_tta": 0.7245,
+    "tta_enabled": true,
+    "latency_ms_per_image": 17.574,
+    "tta_latency_ms_per_image": 17.008,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "confusion_matrix": [
+      [
+        289,
+        0,
+        0,
+        11,
+        0,
+        0,
+        0,
+        0,
+        1,
+        45
+      ],
+      [
+        0,
+        272,
+        0,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        273,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        326,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        295,
+        0,
+        1,
+        0,
+        7,
+        6
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        299,
+        0,
+        0,
+        0,
+        24
+      ],
+      [
+        0,
+        9,
+        0,
+        0,
+        0,
+        0,
+        297,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        293,
+        1,
+        6
+      ],
+      [
+        20,
+        9,
+        40,
+        2,
+        14,
+        2,
+        19,
+        0,
+        170,
+        11
+      ],
+      [
+        69,
+        1,
+        0,
+        2,
+        0,
+        4,
+        0,
+        1,
+        1,
+        210
+      ]
+    ],
+    "top_confusions": [
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 69
+      },
+      {
+        "actual_id": "c0",
+        "actual_label": "Safe driving",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 45
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c2",
+        "predicted_label": "Talking on the phone - right",
+        "count": 40
+      },
+      {
+        "actual_id": "c5",
+        "actual_label": "Operating the radio",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 24
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 20
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c6",
+        "predicted_label": "Drinking",
+        "count": 19
+      }
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.7545691906005222,
+        "recall": 0.8352601156069365,
+        "f1-score": 0.7928669410150891,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.9347079037800687,
+        "recall": 0.9679715302491103,
+        "f1-score": 0.951048951048951,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.8694267515923567,
+        "recall": 0.9891304347826086,
+        "f1-score": 0.9254237288135593,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.9287749287749287,
+        "recall": 0.9939024390243902,
+        "f1-score": 0.9602356406480118,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 0.9546925566343042,
+        "recall": 0.9485530546623794,
+        "f1-score": 0.9516129032258065,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 0.980327868852459,
+        "recall": 0.9228395061728395,
+        "f1-score": 0.9507154213036566,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 0.9369085173501577,
+        "recall": 0.9705882352941176,
+        "f1-score": 0.9534510433386838,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 0.9965986394557823,
+        "recall": 0.966996699669967,
+        "f1-score": 0.981574539363484,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.9289617486338798,
+        "recall": 0.5923344947735192,
+        "f1-score": 0.723404255319149,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.693069306930693,
+        "recall": 0.7291666666666666,
+        "f1-score": 0.7106598984771574,
+        "support": 288.0
+      },
+      "accuracy": 0.8931147540983606,
+      "macro avg": {
+        "precision": 0.8978037412605152,
+        "recall": 0.8916743176902534,
+        "f1-score": 0.8900993322553548,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.8976225612876476,
+        "recall": 0.8931147540983606,
+        "f1-score": 0.8909490302470381,
+        "support": 3050.0
+      }
+    },
+    "checkpoint": "ml/artifacts/run_2_eva02_small_336.pt",
+    "notes": "Iteration 2: MIM Vision Transformer with RoPE + SwiGLU at 336px for global head-gaze + hand-wheel attention; pure Mixup + strong appearance invariance."
+  },
+  {
+    "run_id": "run_3_caformer_s36_384",
+    "iteration": 3,
+    "name": "CAFormer-S36 Hybrid (IN-22k -> 384px)",
+    "backbone": "caformer_s36.sail_in22k_ft_in1k_384",
+    "input_size": 384,
+    "channels": 3,
+    "params_millions": 36.2,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "unseen_driver_accuracy": 0.931148,
+    "raw_single_view_accuracy": 0.93541,
+    "macro_f1": 0.931498,
+    "weighted_f1": 0.930975,
+    "log_loss": 0.292404,
+    "raw_log_loss": 0.287116,
+    "ece": 0.017597,
+    "temperature_raw": 0.8819,
+    "temperature_tta": 0.88,
+    "tta_enabled": true,
+    "latency_ms_per_image": 31.62,
+    "tta_latency_ms_per_image": 73.73,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "confusion_matrix": [
+      [
+        287,
+        0,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        56
+      ],
+      [
+        0,
+        264,
+        0,
+        15,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        273,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        328,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        308,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        322,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        6,
+        1,
+        0,
+        0,
+        0,
+        298,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        297,
+        2,
+        2
+      ],
+      [
+        9,
+        1,
+        1,
+        0,
+        0,
+        2,
+        0,
+        0,
+        262,
+        12
+      ],
+      [
+        63,
+        0,
+        0,
+        2,
+        0,
+        10,
+        0,
+        5,
+        7,
+        201
+      ]
+    ],
+    "top_confusions": [
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 63
+      },
+      {
+        "actual_id": "c0",
+        "actual_label": "Safe driving",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 56
+      },
+      {
+        "actual_id": "c1",
+        "actual_label": "Texting - right",
+        "predicted_id": "c3",
+        "predicted_label": "Texting - left",
+        "count": 15
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 12
+      },
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c5",
+        "predicted_label": "Operating the radio",
+        "count": 10
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 9
+      }
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.7928176795580111,
+        "recall": 0.8294797687861272,
+        "f1-score": 0.8107344632768362,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.974169741697417,
+        "recall": 0.9395017793594306,
+        "f1-score": 0.9565217391304348,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.9927272727272727,
+        "recall": 0.9891304347826086,
+        "f1-score": 0.9909255898366606,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.9425287356321839,
+        "recall": 1.0,
+        "f1-score": 0.9704142011834319,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 1.0,
+        "recall": 0.9903536977491961,
+        "f1-score": 0.9951534733441034,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 0.9583333333333334,
+        "recall": 0.9938271604938271,
+        "f1-score": 0.9757575757575757,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 0.9933333333333333,
+        "recall": 0.9738562091503268,
+        "f1-score": 0.9834983498349835,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 0.9834437086092715,
+        "recall": 0.9801980198019802,
+        "f1-score": 0.9818181818181818,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.9632352941176471,
+        "recall": 0.9128919860627178,
+        "f1-score": 0.9373881932021467,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.7282608695652174,
+        "recall": 0.6979166666666666,
+        "f1-score": 0.7127659574468085,
+        "support": 288.0
+      },
+      "accuracy": 0.9311475409836065,
+      "macro avg": {
+        "precision": 0.9328849968573687,
+        "recall": 0.9307155722852881,
+        "f1-score": 0.9314977724831165,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.9314196297243562,
+        "recall": 0.9311475409836065,
+        "f1-score": 0.9309752950367552,
+        "support": 3050.0
+      }
+    },
+    "checkpoint": "ml/artifacts/run_3_caformer_s36_384.pt",
+    "notes": "Iteration 3: Hybrid Conv+Attention MetaFormer combining local hand/phone convolutions with global cabin self-attention."
+  },
+  {
+    "run_id": "run_4_supervised_ensemble",
+    "iteration": 4,
+    "name": "3-Family Supervised Ensemble (ConvNeXt + EVA-02 + CAFormer)",
+    "backbone": "convnext_small.fb_in22k_ft_in1k_384 + eva02_small_patch14_336.mim_in22k_ft_in1k + caformer_s36.sail_in22k_ft_in1k_384",
+    "input_size": 384,
+    "channels": 3,
+    "params_millions": 107.41,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "unseen_driver_accuracy": 0.94,
+    "raw_single_view_accuracy": 0.94,
+    "macro_f1": 0.940076,
+    "weighted_f1": 0.940109,
+    "log_loss": 0.236203,
+    "raw_log_loss": 0.241039,
+    "ece": 0.039052,
+    "tta_enabled": true,
+    "latency_ms_per_image": 70.34,
+    "tta_latency_ms_per_image": 118.65,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "confusion_matrix": [
+      [
+        305,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        41
+      ],
+      [
+        0,
+        277,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        274,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        328,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        309,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        320,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        6,
+        1,
+        0,
+        0,
+        0,
+        299,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        293,
+        2,
+        6
+      ],
+      [
+        13,
+        2,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        252,
+        13
+      ],
+      [
+        60,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        16,
+        210
+      ]
+    ],
+    "top_confusions": [
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 60
+      },
+      {
+        "actual_id": "c0",
+        "actual_label": "Safe driving",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 41
+      },
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c8",
+        "predicted_label": "Hair and makeup",
+        "count": 16
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 13
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 13
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c2",
+        "predicted_label": "Talking on the phone - right",
+        "count": 7
+      }
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.7963446475195822,
+        "recall": 0.8815028901734104,
+        "f1-score": 0.8367626886145405,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.9719298245614035,
+        "recall": 0.9857651245551602,
+        "f1-score": 0.9787985865724381,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.9716312056737588,
+        "recall": 0.9927536231884058,
+        "f1-score": 0.982078853046595,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.9879518072289156,
+        "recall": 1.0,
+        "f1-score": 0.9939393939393939,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 1.0,
+        "recall": 0.9935691318327974,
+        "f1-score": 0.9967741935483871,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 1.0,
+        "recall": 0.9876543209876543,
+        "f1-score": 0.9937888198757764,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 0.9966666666666667,
+        "recall": 0.9771241830065359,
+        "f1-score": 0.9867986798679867,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 0.9932203389830508,
+        "recall": 0.966996699669967,
+        "f1-score": 0.979933110367893,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.9298892988929889,
+        "recall": 0.8780487804878049,
+        "f1-score": 0.9032258064516129,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.7692307692307693,
+        "recall": 0.7291666666666666,
+        "f1-score": 0.7486631016042781,
+        "support": 288.0
+      },
+      "accuracy": 0.94,
+      "macro avg": {
+        "precision": 0.9416864558757136,
+        "recall": 0.9392581420568403,
+        "f1-score": 0.94007632338889,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.9410519302666183,
+        "recall": 0.94,
+        "f1-score": 0.9401093238585204,
+        "support": 3050.0
+      }
+    },
+    "weights": [
+      0.3333,
+      0.3333,
+      0.3333
+    ],
+    "notes": "Temperature-scaled multi-family probability blend with 4-view orientation-safe TTA."
+  },
+  {
+    "run_id": "run_5_convnext_base_clip_ns",
+    "iteration": 5,
+    "name": "ConvNeXt-Base CLIP LAION-2B + Noisy-Student (384px)",
+    "backbone": "convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384",
+    "input_size": 384,
+    "channels": 3,
+    "params_millions": 87.58,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "unseen_driver_accuracy": 0.943607,
+    "raw_single_view_accuracy": 0.944262,
+    "macro_f1": 0.941414,
+    "weighted_f1": 0.941919,
+    "log_loss": 0.263138,
+    "raw_log_loss": 0.270671,
+    "ece": 0.01607,
+    "temperature_raw": 0.9174,
+    "temperature_tta": 0.9085,
+    "tta_enabled": true,
+    "latency_ms_per_image": 23.454,
+    "tta_latency_ms_per_image": 38.0,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "confusion_matrix": [
+      [
+        312,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        33
+      ],
+      [
+        0,
+        281,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        276,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        328,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        309,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        321,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        1,
+        0,
+        0,
+        0,
+        300,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        297,
+        1,
+        2
+      ],
+      [
+        2,
+        9,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0,
+        269,
+        4
+      ],
+      [
+        58,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        43,
+        185
+      ]
+    ],
+    "top_confusions": [
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 58
+      },
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c8",
+        "predicted_label": "Hair and makeup",
+        "count": 43
+      },
+      {
+        "actual_id": "c0",
+        "actual_label": "Safe driving",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 33
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c1",
+        "predicted_label": "Texting - right",
+        "count": 9
+      },
+      {
+        "actual_id": "c6",
+        "actual_label": "Drinking",
+        "predicted_id": "c1",
+        "predicted_label": "Texting - right",
+        "count": 4
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 4
+      }
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.8275862068965517,
+        "recall": 0.9017341040462428,
+        "f1-score": 0.8630705394190872,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.9525423728813559,
+        "recall": 1.0,
+        "f1-score": 0.9756944444444444,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.989247311827957,
+        "recall": 1.0,
+        "f1-score": 0.9945945945945946,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.9909365558912386,
+        "recall": 1.0,
+        "f1-score": 0.9954476479514416,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 0.9967741935483871,
+        "recall": 0.9935691318327974,
+        "f1-score": 0.9951690821256038,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 1.0,
+        "recall": 0.9907407407407407,
+        "f1-score": 0.9953488372093023,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 0.9966777408637874,
+        "recall": 0.9803921568627451,
+        "f1-score": 0.9884678747940692,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 1.0,
+        "recall": 0.9801980198019802,
+        "f1-score": 0.99,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.8539682539682539,
+        "recall": 0.9372822299651568,
+        "f1-score": 0.893687707641196,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.8258928571428571,
+        "recall": 0.6423611111111112,
+        "f1-score": 0.72265625,
+        "support": 288.0
+      },
+      "accuracy": 0.9436065573770491,
+      "macro avg": {
+        "precision": 0.943362549302039,
+        "recall": 0.9426277494360773,
+        "f1-score": 0.9414136978179739,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.9432770089857737,
+        "recall": 0.9436065573770491,
+        "f1-score": 0.9419188956527735,
+        "support": 3050.0
+      }
+    },
+    "checkpoint": "ml/artifacts/run_5_convnext_base_clip_ns.pt",
+    "notes": "Iteration 5: LAION-2B CLIP-pretrained ConvNeXt-Base fine-tuned with 3863 Noisy-Student high-confidence test pseudo-labels for maximum unseen-driver invariance."
+  },
+  {
+    "run_id": "run_7_caformer_s36_ns",
+    "iteration": 7,
+    "name": "CAFormer-S36 Hybrid + Noisy-Student (384px)",
+    "backbone": "caformer_s36.sail_in22k_ft_in1k_384",
+    "input_size": 384,
+    "channels": 3,
+    "params_millions": 36.2,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "unseen_driver_accuracy": 0.932131,
+    "raw_single_view_accuracy": 0.932787,
+    "macro_f1": 0.93245,
+    "weighted_f1": 0.932072,
+    "log_loss": 0.294857,
+    "raw_log_loss": 0.292923,
+    "ece": 0.02274,
+    "temperature_raw": 0.9264,
+    "temperature_tta": 0.9226,
+    "tta_enabled": true,
+    "latency_ms_per_image": 28.888,
+    "tta_latency_ms_per_image": 59.591,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "confusion_matrix": [
+      [
+        295,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        51
+      ],
+      [
+        0,
+        272,
+        0,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        270,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        328,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2,
+        307,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        321,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        7,
+        1,
+        0,
+        0,
+        0,
+        297,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        297,
+        2,
+        2
+      ],
+      [
+        10,
+        1,
+        1,
+        0,
+        0,
+        2,
+        0,
+        0,
+        261,
+        12
+      ],
+      [
+        75,
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        4,
+        6,
+        195
+      ]
+    ],
+    "top_confusions": [
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 75
+      },
+      {
+        "actual_id": "c0",
+        "actual_label": "Safe driving",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 51
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 12
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 10
+      },
+      {
+        "actual_id": "c1",
+        "actual_label": "Texting - right",
+        "predicted_id": "c3",
+        "predicted_label": "Texting - left",
+        "count": 8
+      },
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c5",
+        "predicted_label": "Operating the radio",
+        "count": 8
+      }
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.7682291666666666,
+        "recall": 0.8526011560693642,
+        "f1-score": 0.8082191780821918,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.9679715302491103,
+        "recall": 0.9679715302491103,
+        "f1-score": 0.9679715302491103,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.9926470588235294,
+        "recall": 0.9782608695652174,
+        "f1-score": 0.9854014598540146,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.9704142011834319,
+        "recall": 1.0,
+        "f1-score": 0.984984984984985,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 1.0,
+        "recall": 0.9871382636655949,
+        "f1-score": 0.9935275080906149,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 0.9697885196374623,
+        "recall": 0.9907407407407407,
+        "f1-score": 0.9801526717557252,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 1.0,
+        "recall": 0.9705882352941176,
+        "f1-score": 0.9850746268656716,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 0.9867109634551495,
+        "recall": 0.9801980198019802,
+        "f1-score": 0.9834437086092715,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.9525547445255474,
+        "recall": 0.9094076655052264,
+        "f1-score": 0.93048128342246,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.7358490566037735,
+        "recall": 0.6770833333333334,
+        "f1-score": 0.705244122965642,
+        "support": 288.0
+      },
+      "accuracy": 0.9321311475409836,
+      "macro avg": {
+        "precision": 0.9344165241144673,
+        "recall": 0.9313989814224686,
+        "f1-score": 0.9324501074879686,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.9329725836591125,
+        "recall": 0.9321311475409836,
+        "f1-score": 0.9320724424793814,
+        "support": 3050.0
+      }
+    },
+    "checkpoint": "ml/artifacts/run_7_caformer_s36_ns.pt",
+    "notes": "Conditional 2-epoch Noisy-Student fine-tune of CAFormer-S36 on 3863 test pseudo-labels to push ensemble past 95%+ on unseen drivers."
+  },
+  {
+    "run_id": "run_8_champion_ensemble",
+    "iteration": 8,
+    "name": "VigilDrive Champion Multi-Family Ensemble",
+    "backbone": "convnext_small.fb_in22k_ft_in1k_384 + eva02_small_patch14_336.mim_in22k_ft_in1k + convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384 + caformer_s36.sail_in22k_ft_in1k_384",
+    "input_size": 384,
+    "channels": 3,
+    "params_millions": 194.99,
+    "split_protocol": "Driver-Disjoint Unseen Val (Fold 0, 4 drivers)",
+    "unseen_driver_accuracy": 0.945246,
+    "raw_single_view_accuracy": 0.945246,
+    "tta_accuracy": 0.943607,
+    "macro_f1": 0.943426,
+    "weighted_f1": 0.943898,
+    "log_loss": 0.230618,
+    "raw_log_loss": 0.230618,
+    "tta_log_loss": 0.224055,
+    "ece": 0.033684,
+    "tta_enabled": false,
+    "latency_ms_per_image": 91.07,
+    "tta_latency_ms_per_image": 142.51,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "confusion_matrix": [
+      [
+        313,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33
+      ],
+      [
+        0,
+        281,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        276,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        328,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        309,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        320,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        4,
+        1,
+        0,
+        0,
+        0,
+        300,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        297,
+        0,
+        3
+      ],
+      [
+        2,
+        10,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0,
+        268,
+        4
+      ],
+      [
+        57,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        40,
+        191
+      ]
+    ],
+    "top_confusions": [
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c0",
+        "predicted_label": "Safe driving",
+        "count": 57
+      },
+      {
+        "actual_id": "c9",
+        "actual_label": "Talking to passenger",
+        "predicted_id": "c8",
+        "predicted_label": "Hair and makeup",
+        "count": 40
+      },
+      {
+        "actual_id": "c0",
+        "actual_label": "Safe driving",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 33
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c1",
+        "predicted_label": "Texting - right",
+        "count": 10
+      },
+      {
+        "actual_id": "c6",
+        "actual_label": "Drinking",
+        "predicted_id": "c1",
+        "predicted_label": "Texting - right",
+        "count": 4
+      },
+      {
+        "actual_id": "c8",
+        "actual_label": "Hair and makeup",
+        "predicted_id": "c9",
+        "predicted_label": "Talking to passenger",
+        "count": 4
+      }
+    ],
+    "per_class_report": {
+      "Safe driving": {
+        "precision": 0.830238726790451,
+        "recall": 0.9046242774566474,
+        "f1-score": 0.8658367911479945,
+        "support": 346.0
+      },
+      "Texting - right": {
+        "precision": 0.9493243243243243,
+        "recall": 1.0,
+        "f1-score": 0.9740034662045061,
+        "support": 281.0
+      },
+      "Talking on the phone - right": {
+        "precision": 0.989247311827957,
+        "recall": 1.0,
+        "f1-score": 0.9945945945945946,
+        "support": 276.0
+      },
+      "Texting - left": {
+        "precision": 0.9969604863221885,
+        "recall": 1.0,
+        "f1-score": 0.9984779299847792,
+        "support": 328.0
+      },
+      "Talking on the phone - left": {
+        "precision": 1.0,
+        "recall": 0.9935691318327974,
+        "f1-score": 0.9967741935483871,
+        "support": 311.0
+      },
+      "Operating the radio": {
+        "precision": 1.0,
+        "recall": 0.9876543209876543,
+        "f1-score": 0.9937888198757764,
+        "support": 324.0
+      },
+      "Drinking": {
+        "precision": 0.9933774834437086,
+        "recall": 0.9803921568627451,
+        "f1-score": 0.9868421052631579,
+        "support": 306.0
+      },
+      "Reaching behind": {
+        "precision": 1.0,
+        "recall": 0.9801980198019802,
+        "f1-score": 0.99,
+        "support": 303.0
+      },
+      "Hair and makeup": {
+        "precision": 0.8673139158576052,
+        "recall": 0.9337979094076655,
+        "f1-score": 0.8993288590604027,
+        "support": 287.0
+      },
+      "Talking to passenger": {
+        "precision": 0.8232758620689655,
+        "recall": 0.6631944444444444,
+        "f1-score": 0.7346153846153847,
+        "support": 288.0
+      },
+      "accuracy": 0.9452459016393443,
+      "macro avg": {
+        "precision": 0.9449738110635201,
+        "recall": 0.9443430260793935,
+        "f1-score": 0.9434262144294981,
+        "support": 3050.0
+      },
+      "weighted avg": {
+        "precision": 0.9449357653257688,
+        "recall": 0.9452459016393443,
+        "f1-score": 0.9438977122121902,
+        "support": 3050.0
+      }
+    },
+    "weights": [
+      0.1493,
+      0.2064,
+      0.5647,
+      0.0796
+    ],
+    "notes": "Temperature-scaled multi-family probability blend (Full-frame primary)."
+  }
+]
