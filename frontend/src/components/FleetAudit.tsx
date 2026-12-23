@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { FolderUp, Play } from "lucide-react";
 import { fetchSampleBlob, predictBatch } from "../api";
 import type { BatchPredictionResponse, SampleItem } from "../types";
 
@@ -47,7 +46,7 @@ export function FleetAudit({ samples, onInspectSample }: FleetAuditProps) {
       });
       setBatchResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to audit curated fleet samples.");
+      setError(err instanceof Error ? err.message : "Failed to audit curated frames.");
     } finally {
       setLoading(false);
     }
@@ -56,12 +55,11 @@ export function FleetAudit({ samples, onInspectSample }: FleetAuditProps) {
   return (
     <section id="fleet-audit" className="band">
       <div className="container">
-        <div className="section-header">
+        <div className="band-header">
           <div>
-            <h2 className="section-title">Batch Fleet Audit</h2>
-            <p className="section-lead">
-              Evaluate up to 32 cabin frames in one pass to calculate fleet safety compliance,
-              dominant distraction category, and per-frame risk telemetry.
+            <h2 className="band-title">Batch Audit</h2>
+            <p className="band-lead">
+              Evaluate up to 32 cabin frames in a single pass for safe-driving rate and latency.
             </p>
           </div>
 
@@ -79,12 +77,11 @@ export function FleetAudit({ samples, onInspectSample }: FleetAuditProps) {
             />
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-outline"
               disabled={loading}
               onClick={() => inputRef.current?.click()}
             >
-              <FolderUp size={17} />
-              <span>Upload Batch (Max 32)</span>
+              Upload batch
             </button>
             <button
               type="button"
@@ -92,50 +89,49 @@ export function FleetAudit({ samples, onInspectSample }: FleetAuditProps) {
               disabled={loading || samples.length === 0}
               onClick={() => void auditCuratedFleet()}
             >
-              <Play size={16} />
-              <span>{loading ? "Auditing..." : `Audit Curated Fleet (${samples.length})`}</span>
+              {loading ? "Running…" : `Run ${samples.length} samples`}
             </button>
           </div>
         </div>
 
-        {error && <div className="alert-banner" style={{ marginBottom: "1rem" }}>{error}</div>}
+        {error && <div className="error-line">{error}</div>}
 
         {batchResult ? (
           <>
-            <div className="fleet-summary-grid">
-              <div className="metric-cell">
-                <span className="metric-cell-value">{batchResult.safety_score.toFixed(1)}%</span>
-                <span className="metric-cell-label">
-                  Fleet safe-driving rate ({batchResult.safe_count}/{batchResult.total_frames} frames)
+            <div className="summary-strip">
+              <div>
+                <span className="stat-value">{batchResult.safety_score.toFixed(1)}%</span>
+                <span className="stat-label">
+                  Safe rate ({batchResult.safe_count} of {batchResult.total_frames})
                 </span>
               </div>
-              <div className="metric-cell">
-                <span className="metric-cell-value">{batchResult.distracted_count}</span>
-                <span className="metric-cell-label">Distracted frames flagged</span>
+              <div>
+                <span className="stat-value">{batchResult.distracted_count}</span>
+                <span className="stat-label">Distracted frames</span>
               </div>
-              <div className="metric-cell">
-                <span className="metric-cell-value" style={{ fontSize: "1.12rem", paddingTop: "0.3rem" }}>
+              <div>
+                <span className="stat-value" style={{ fontSize: "1.1rem", paddingTop: "0.2rem" }}>
                   {batchResult.top_distraction ?? "None"}
                 </span>
-                <span className="metric-cell-label">Most frequent distraction</span>
+                <span className="stat-label">Top distraction</span>
               </div>
-              <div className="metric-cell">
-                <span className="metric-cell-value">{batchResult.total_latency_ms.toFixed(0)} ms</span>
-                <span className="metric-cell-label">Total GPU batch latency</span>
+              <div>
+                <span className="stat-value">{batchResult.total_latency_ms.toFixed(0)} ms</span>
+                <span className="stat-label">Total latency</span>
               </div>
             </div>
 
-            <div className="fleet-table-wrap">
-              <table className="data-table">
+            <div className="table-scroll">
+              <table className="clean-table">
                 <thead>
                   <tr>
-                    <th>Frame</th>
+                    <th>File</th>
                     <th>Class</th>
-                    <th>Predicted Behavior</th>
-                    <th>Risk Tier</th>
+                    <th>Behavior</th>
+                    <th>Risk</th>
                     <th>Confidence</th>
                     <th>Latency</th>
-                    <th>Action</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -143,35 +139,34 @@ export function FleetAudit({ samples, onInspectSample }: FleetAuditProps) {
                     const matchedSample = samples.find((s) => s.filename === frame.filename);
                     return (
                       <tr key={frame.filename}>
-                        <td className="tabular" style={{ fontSize: "0.8rem" }}>{frame.filename}</td>
-                        <td>
-                          <span className="class-code-pill">{frame.class_id}</span>
+                        <td className="mono" style={{ fontSize: "0.8rem" }}>
+                          {frame.filename}
                         </td>
-                        <td style={{ fontWeight: 600 }}>{frame.label}</td>
+                        <td className="mono" style={{ fontSize: "0.82rem", color: "var(--fg-muted)" }}>
+                          {frame.class_id}
+                        </td>
+                        <td style={{ fontWeight: 500 }}>{frame.label}</td>
                         <td>
-                          <span className={`risk-pill ${frame.risk_tier.toLowerCase()}`}>
-                            {frame.risk_tier}
+                          <span className="status-line" style={{ fontSize: "0.84rem" }}>
+                            <span className={`dot ${frame.risk_tier.toLowerCase()}`} />
+                            <span>{frame.risk_tier}</span>
                           </span>
                         </td>
-                        <td className="tabular">{(frame.confidence * 100).toFixed(1)}%</td>
-                        <td className="tabular">{frame.latency_ms.toFixed(1)} ms</td>
-                        <td>
+                        <td className="mono">{(frame.confidence * 100).toFixed(1)}%</td>
+                        <td className="mono">{frame.latency_ms.toFixed(1)} ms</td>
+                        <td style={{ textAlign: "right" }}>
                           {matchedSample ? (
                             <button
                               type="button"
-                              className="chip-btn"
+                              className="text-link"
                               onClick={() => {
                                 onInspectSample(matchedSample);
                                 document.getElementById("inspector")?.scrollIntoView({ behavior: "smooth" });
                               }}
                             >
-                              Inspect Grad-CAM++
+                              Inspect
                             </button>
-                          ) : (
-                            <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
-                              Uploaded batch
-                            </span>
-                          )}
+                          ) : null}
                         </td>
                       </tr>
                     );
@@ -181,10 +176,9 @@ export function FleetAudit({ samples, onInspectSample }: FleetAuditProps) {
             </div>
           </>
         ) : (
-          <div className="panel-plate" style={{ padding: "1.5rem", color: "var(--text-secondary)" }}>
-            Click <strong>Audit Curated Fleet ({samples.length})</strong> to evaluate all unseen
-            validation and unlabeled test cabin frames through the 4-model ensemble, or upload your own
-            batch of cabin images.
+          <div className="empty-note">
+            Run <strong>{samples.length} samples</strong> or upload up to 32 images to generate a
+            batch breakdown.
           </div>
         )}
       </div>

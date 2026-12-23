@@ -1,15 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  CameraOff,
-  Columns2,
-  Eye,
-  ImageUp,
-  Layers,
-  ShieldAlert,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
 import { fetchSampleBlob, predictFrame } from "../api";
 import type { ModelMode, PredictionResponse, SampleItem } from "../types";
 
@@ -20,13 +9,15 @@ interface BehaviorInspectorProps {
 
 type InputTab = "upload" | "samples" | "webcam";
 
+const MODE_LABELS: Record<ModelMode, string> = {
+  ensemble: "4-Model Ensemble",
+  fast: "Fast Single (ConvNeXt-Base CLIP)",
+};
+
 export function BehaviorInspector({ samples, externalSample }: BehaviorInspectorProps) {
   const [tab, setTab] = useState<InputTab>("samples");
   const [mode, setMode] = useState<ModelMode>("ensemble");
   const [tta, setTta] = useState(false);
-  const [gradcamEnabled, setGradcamEnabled] = useState(true);
-  const [overlayOpacity, setOverlayOpacity] = useState(85);
-  const [splitCompare, setSplitCompare] = useState(false);
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [activeFile, setActiveFile] = useState<File | null>(null);
@@ -37,22 +28,35 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Webcam state
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const modeRef = useRef<ModelMode>(mode);
+  const ttaRef = useRef<boolean>(tta);
   const [webcamActive, setWebcamActive] = useState(false);
   const [webcamError, setWebcamError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+
+  useEffect(() => {
+    ttaRef.current = tta;
+  }, [tta]);
+
   const runInference = useCallback(
-    async (file: File, opts: { mode: ModelMode; tta: boolean; gradcam: boolean }) => {
+    async (file: File, opts: { mode: ModelMode; tta: boolean }) => {
       setLoading(true);
       setError(null);
       try {
-        const res = await predictFrame(file, file.name, opts);
+        const res = await predictFrame(file, file.name, {
+          mode: opts.mode,
+          tta: opts.tta,
+          gradcam: false,
+        });
         setPrediction(res);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Prediction failed.");
@@ -70,15 +74,14 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
       try {
         const file = await fetchSampleBlob(sample.url, sample.filename);
         setActiveFile(file);
-        await runInference(file, { mode, tta, gradcam: gradcamEnabled });
+        await runInference(file, { mode: modeRef.current, tta: ttaRef.current });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load sample image.");
       }
     },
-    [gradcamEnabled, mode, runInference, tta]
+    [runInference]
   );
 
-  // Initialize first sample on mount
   useEffect(() => {
     if (samples.length > 0 && !activeFile && !externalSample) {
       const initial = samples.find((s) => s.true_class_id === "c1") ?? samples[0];
@@ -86,7 +89,6 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
     }
   }, [samples, activeFile, externalSample, loadSample]);
 
-  // Respond when hero or fleet audit sends a sample here
   useEffect(() => {
     if (externalSample) {
       stopWebcam();
@@ -95,12 +97,11 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
     }
   }, [externalSample]);
 
-  // Re-run inference when mode, TTA, or Grad-CAM toggles change on an uploaded/sample file
   useEffect(() => {
     if (tab !== "webcam" && activeFile) {
-      void runInference(activeFile, { mode, tta, gradcam: gradcamEnabled });
+      void runInference(activeFile, { mode, tta });
     }
-  }, [mode, tta, gradcamEnabled]);
+  }, [mode, tta]);
 
   const handleUploadedFile = (file: File) => {
     stopWebcam();
@@ -111,7 +112,7 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
     setPreviewUrl(url);
     setActiveFile(file);
     setTab("upload");
-    void runInference(file, { mode, tta, gradcam: gradcamEnabled });
+    void runInference(file, { mode: modeRef.current, tta: ttaRef.current });
   };
 
   const stopWebcam = useCallback(() => {
@@ -145,13 +146,12 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
     }
   };
 
-  // Live webcam inference loop (uses fast mode without TTA for low latency)
   useEffect(() => {
     if (tab !== "webcam" || !webcamActive) return;
     let cancelled = false;
     let inFlight = false;
 
-    const timer = window.setInterval(async () => {
+    const timer = window.setInterval(() => {
       if (cancelled || inFlight || !videoRef.current || !canvasRef.current) return;
       const video = videoRef.current;
       if (video.readyState < 2 || video.videoWidth === 0) return;
@@ -163,6 +163,8 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
       if (!ctx) return;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
+      const requestedMode = modeRef.current;
+      const requestedTta = ttaRef.current;
       inFlight = true;
       canvas.toBlob(
         async (blob) => {
@@ -172,8 +174,8 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
           }
           try {
             const res = await predictFrame(blob, "webcam.jpg", {
-              mode: "fast",
-              tta: false,
+              mode: requestedMode,
+              tta: requestedTta,
               gradcam: false,
             });
             if (!cancelled) {
@@ -207,76 +209,56 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
   }, [stopWebcam]);
 
   const riskClass = prediction ? prediction.risk_tier.toLowerCase() : "safe";
-  const showCamOverlay = Boolean(
-    tab !== "webcam" && gradcamEnabled && prediction?.gradcam_base64
-  );
 
   return (
     <section id="inspector" className="band">
       <div className="container">
-        <div className="section-header">
+        <div className="band-header">
           <div>
-            <h2 className="section-title">Live Driver Behavior Inspector</h2>
-            <p className="section-lead">
-              Test any cabin photograph, switch through 12 curated frames from unseen drivers, or
-              stream a live browser webcam with adjustable Grad-CAM++ pixel attention.
+            <h2 className="band-title">Inspector</h2>
+            <p className="band-lead">
+              Choose a sample frame, upload an image, or run your webcam using either mode.
             </p>
           </div>
         </div>
 
         <div className="inspector-grid">
-          {/* Left Optical Viewport */}
-          <div className="panel-plate">
-            <div className="panel-toolbar">
-              <div className="segmented-control" role="tablist" aria-label="Image source">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "samples"}
-                  className={`segmented-btn ${tab === "samples" ? "active" : ""}`}
-                  onClick={() => {
-                    stopWebcam();
-                    setTab("samples");
-                  }}
-                >
-                  <Layers size={15} />
-                  <span>Curated Samples ({samples.length})</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "upload"}
-                  className={`segmented-btn ${tab === "upload" ? "active" : ""}`}
-                  onClick={() => {
-                    stopWebcam();
-                    setTab("upload");
-                  }}
-                >
-                  <ImageUp size={15} />
-                  <span>Upload Image</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "webcam"}
-                  className={`segmented-btn ${tab === "webcam" ? "active" : ""}`}
-                  onClick={() => setTab("webcam")}
-                >
-                  <Camera size={15} />
-                  <span>Live Webcam</span>
-                </button>
-              </div>
-
-              {tab !== "webcam" && prediction?.gradcam_base64 && (
-                <button
-                  type="button"
-                  className={`chip-btn ${splitCompare ? "active" : ""}`}
-                  onClick={() => setSplitCompare((s) => !s)}
-                >
-                  <Columns2 size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />
-                  <span>{splitCompare ? "Single Frame" : "Split Compare"}</span>
-                </button>
-              )}
+          {/* Left Source & Viewport */}
+          <div>
+            <div className="underline-tabs" role="tablist" aria-label="Image source">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "samples"}
+                className={`underline-tab ${tab === "samples" ? "active" : ""}`}
+                onClick={() => {
+                  stopWebcam();
+                  setTab("samples");
+                }}
+              >
+                Samples ({samples.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "upload"}
+                className={`underline-tab ${tab === "upload" ? "active" : ""}`}
+                onClick={() => {
+                  stopWebcam();
+                  setTab("upload");
+                }}
+              >
+                Upload
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "webcam"}
+                className={`underline-tab ${tab === "webcam" ? "active" : ""}`}
+                onClick={() => setTab("webcam")}
+              >
+                Webcam
+              </button>
             </div>
 
             <div className="viewport-stage">
@@ -289,18 +271,30 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
                     style={{ display: webcamActive ? "block" : "none" }}
                   />
                   <canvas ref={canvasRef} style={{ display: "none" }} />
+                  {webcamActive && (
+                    <span className="webcam-caption">
+                      {MODE_LABELS[mode]}
+                      {tta ? " · 4-View TTA" : ""}
+                    </span>
+                  )}
                   {!webcamActive && (
                     <div style={{ textAlign: "center", padding: "2rem" }}>
-                      <p style={{ color: "var(--text-secondary)", marginBottom: "1rem" }}>
-                        Stream your camera locally using the Fast Single Model (ConvNeXt-Base CLIP).
-                        Frames are processed in-memory and never stored.
+                      <p
+                        style={{
+                          color: "var(--fg-secondary)",
+                          marginBottom: "1.25rem",
+                          maxWidth: "42ch",
+                          fontSize: "0.94rem",
+                        }}
+                      >
+                        Frames are analyzed locally using <strong>{MODE_LABELS[mode]}</strong>
+                        {tta ? " with 4-View TTA" : ""} and are never stored.
                       </p>
                       <button type="button" className="btn-primary" onClick={startWebcam}>
-                        <Camera size={17} />
-                        <span>Start Live Camera</span>
+                        Start camera
                       </button>
                       {webcamError && (
-                        <p className="alert-banner" style={{ marginTop: "1rem" }}>
+                        <p className="error-line" style={{ marginTop: "1rem", textAlign: "left" }}>
                           {webcamError}
                         </p>
                       )}
@@ -309,128 +303,64 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
                   {webcamActive && (
                     <button
                       type="button"
-                      className="btn-secondary"
+                      className="btn-outline"
                       onClick={stopWebcam}
-                      style={{ position: "absolute", bottom: "0.85rem", right: "0.85rem" }}
+                      style={{
+                        position: "absolute",
+                        bottom: "0.85rem",
+                        right: "0.85rem",
+                        backgroundColor: "rgba(0,0,0,0.72)",
+                        color: "#fff",
+                        borderColor: "rgba(255,255,255,0.35)",
+                      }}
                     >
-                      <CameraOff size={16} />
-                      <span>Stop Camera</span>
+                      Stop camera
                     </button>
                   )}
                 </>
-              ) : splitCompare && previewUrl && showCamOverlay ? (
-                <div className="split-compare-grid">
-                  <div className="split-pane">
-                    <img src={previewUrl} alt="Original cabin frame" />
-                    <span className="pane-tag">Raw Cabin Input</span>
-                  </div>
-                  <div className="split-pane">
-                    <img
-                      src={`data:image/png;base64,${prediction?.gradcam_base64}`}
-                      alt="Grad-CAM++ spatial attention"
-                    />
-                    <span className="pane-tag">Grad-CAM++ Attention</span>
-                  </div>
-                </div>
               ) : previewUrl ? (
-                <>
-                  <img src={previewUrl} alt="Active cabin frame under inspection" />
-                  {showCamOverlay && !splitCompare && (
-                    <img
-                      src={`data:image/png;base64,${prediction?.gradcam_base64}`}
-                      alt="Grad-CAM++ attention overlay"
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                        opacity: overlayOpacity / 100,
-                        pointerEvents: "none",
-                      }}
-                    />
-                  )}
-                </>
+                <img src={previewUrl} alt="Cabin frame under inspection" />
               ) : (
-                <span style={{ color: "var(--text-muted)" }}>Select a sample or drop an image</span>
+                <span style={{ color: "var(--fg-muted)" }}>Select a sample or drop an image</span>
               )}
             </div>
 
-            {tab !== "webcam" && (
-              <div className="gradcam-controls">
-                <label className="toggle-switch">
-                  <input
-                    type="checkbox"
-                    checked={gradcamEnabled}
-                    onChange={(e) => setGradcamEnabled(e.target.checked)}
-                  />
-                  <Eye size={15} />
-                  <span>Grad-CAM++ Overlay</span>
-                </label>
-
-                <label
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.55rem",
-                    fontSize: "0.82rem",
-                    color: "var(--text-secondary)",
-                    opacity: gradcamEnabled && !splitCompare ? 1 : 0.45,
-                  }}
-                >
-                  <span>Overlay Opacity</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={overlayOpacity}
-                    disabled={!gradcamEnabled || splitCompare}
-                    onChange={(e) => setOverlayOpacity(Number(e.target.value))}
-                    className="opacity-slider"
-                  />
-                  <span className="tabular">{overlayOpacity}%</span>
-                </label>
-              </div>
-            )}
-
             {tab === "upload" && (
-              <div className="dropzone-overlay">
-                <div
-                  className={`dropzone-box ${dragging ? "dragging" : ""}`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragging(true);
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragging(false);
-                    const f = e.dataTransfer.files?.[0];
+              <div
+                className={`dropzone-area ${dragging ? "dragging" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  const f = e.dataTransfer.files?.[0];
+                  if (f) handleUploadedFile(f);
+                }}
+              >
+                <span style={{ fontSize: "0.88rem", color: "var(--fg-secondary)" }}>
+                  Drop a JPEG, PNG, or WebP image here
+                </span>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  style={{ display: "none" }}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
                     if (f) handleUploadedFile(f);
                   }}
+                />
+                <button
+                  type="button"
+                  className="btn-outline"
+                  style={{ padding: "0.45rem 1rem", fontSize: "0.84rem" }}
+                  onClick={() => fileInputRef.current?.click()}
                 >
-                  <span style={{ fontSize: "0.88rem", color: "var(--text-secondary)" }}>
-                    Drop a JPEG, PNG, or WebP cabin photo here
-                  </span>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    style={{ display: "none" }}
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) handleUploadedFile(f);
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    style={{ padding: "0.45rem 0.85rem", fontSize: "0.84rem" }}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    Browse File
-                  </button>
-                </div>
+                  Browse file
+                </button>
               </div>
             )}
 
@@ -455,126 +385,109 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
             )}
           </div>
 
-          {/* Right Telemetry & Probability Console */}
-          <div className="panel-plate">
-            <div className="panel-toolbar">
-              <div className="segmented-control" role="group" aria-label="Inference mode">
+          {/* Right Mode Controls & Output */}
+          <div>
+            <div className="console-controls">
+              <div style={{ display: "flex", gap: "1.25rem" }} role="group" aria-label="Inference mode">
                 <button
                   type="button"
-                  className={`segmented-btn ${mode === "ensemble" ? "active" : ""}`}
+                  className={`underline-tab ${mode === "ensemble" ? "active" : ""}`}
                   onClick={() => setMode("ensemble")}
                 >
-                  <ShieldCheck size={15} />
-                  <span>Champion Ensemble</span>
+                  4-Model Ensemble
                 </button>
                 <button
                   type="button"
-                  className={`segmented-btn ${mode === "fast" ? "active" : ""}`}
+                  className={`underline-tab ${mode === "fast" ? "active" : ""}`}
                   onClick={() => setMode("fast")}
                 >
-                  <Zap size={15} />
-                  <span>Fast Single</span>
+                  Fast Single
                 </button>
               </div>
 
-              <label className="toggle-switch">
+              <label className="tta-toggle">
                 <input
                   type="checkbox"
                   checked={tta}
-                  disabled={tab === "webcam"}
                   onChange={(e) => setTta(e.target.checked)}
                 />
                 <span>4-View TTA</span>
               </label>
             </div>
 
-            <div className="telemetry-body">
-              {error && <div className="alert-banner">{error}</div>}
+            <p className="tta-note">
+              <strong>4-View TTA</strong> works alongside either mode above — it evaluates 4 slight
+              crop and brightness views (never mirrored left/right) and averages the prediction for
+              steadier accuracy at a small speed cost.
+            </p>
 
-              <div className="verdict-box">
-                <div className="verdict-headline">
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
-                    <span className="class-code-pill">
-                      {prediction ? prediction.class_id : "--"}
-                    </span>
-                    <span className={`risk-pill ${riskClass}`}>
-                      {prediction?.risk_tier === "Safe" ? (
-                        <ShieldCheck size={13} />
-                      ) : (
-                        <ShieldAlert size={13} />
-                      )}
-                      <span>{prediction ? `${prediction.risk_tier} Risk` : "Ready"}</span>
-                    </span>
-                  </div>
+            {error && <div className="error-line">{error}</div>}
 
-                  <span className="tabular" style={{ fontWeight: 700, fontSize: "1.1rem" }}>
-                    {loading
-                      ? "Classifying..."
-                      : prediction
-                        ? `${(prediction.confidence * 100).toFixed(1)}%`
-                        : "--"}
+            <div className="verdict-block">
+              <div className="verdict-top">
+                <span className="status-line">
+                  <span className={`dot ${prediction ? riskClass : "safe"}`} />
+                  <span>
+                    <span className="mono">{prediction ? prediction.class_id : "--"}</span> ·{" "}
+                    {prediction ? `${prediction.risk_tier} risk` : "Ready"}
+                  </span>
+                </span>
+                <span className="verdict-confidence">
+                  {loading
+                    ? "…"
+                    : prediction
+                      ? `${(prediction.confidence * 100).toFixed(1)}%`
+                      : "--"}
+                </span>
+              </div>
+
+              <h3 className="verdict-title">
+                {prediction ? prediction.label : "Awaiting frame"}
+              </h3>
+
+              <p className="verdict-desc">
+                {prediction
+                  ? prediction.recommendation
+                  : "Pick a sample frame, upload an image, or start your webcam."}
+              </p>
+
+              {prediction && (
+                <div className="verdict-meta">
+                  <span className="mono">{prediction.latency_ms.toFixed(1)} ms</span>
+                  <span>
+                    {prediction.model_mode === "ensemble" ? "4-Model Ensemble" : "Fast Single"}
+                    {prediction.tta_enabled ? " + TTA" : ""}
+                  </span>
+                  <span>{prediction.device}</span>
+                  <span className="mono">
+                    {prediction.image_width}×{prediction.image_height}
                   </span>
                 </div>
+              )}
+            </div>
 
-                <h3 className="verdict-label">
-                  {prediction ? prediction.label : "Awaiting cabin frame"}
-                </h3>
-
-                <p className="verdict-rec">
-                  {prediction
-                    ? prediction.recommendation
-                    : "Choose a curated sample frame or upload an image to inspect calibrated probabilities."}
-                </p>
-
-                {prediction && (
-                  <div className="verdict-meta-row">
-                    <span className="tabular">Latency: {prediction.latency_ms.toFixed(1)} ms</span>
-                    <span>Mode: {prediction.model_mode === "ensemble" ? "4-Model Ensemble" : "Fast Single"}</span>
-                    <span>Device: {prediction.device}</span>
-                    <span className="tabular">
-                      {prediction.image_width}×{prediction.image_height}px
+            <div className="prob-list">
+              <div className="prob-header">
+                <span>Class probabilities</span>
+                <span className="mono">10 classes</span>
+              </div>
+              {(prediction?.probabilities ?? []).map((item, idx) => {
+                const pct = item.probability * 100;
+                return (
+                  <div key={item.class_id} className={`prob-item ${idx === 0 ? "leading" : ""}`}>
+                    <span className="mono" style={{ fontSize: "0.75rem", color: "var(--fg-muted)" }}>
+                      {item.class_id}
                     </span>
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {item.label}
+                    </span>
+                    <div className="prob-track" aria-hidden="true">
+                      <div className="prob-bar" style={{ width: `${Math.max(pct, 1)}%` }} />
+                    </div>
+                    <span className="prob-pct">{pct.toFixed(1)}%</span>
                   </div>
-                )}
-              </div>
-
-              <div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: "0.55rem",
-                    fontSize: "0.82rem",
-                    fontWeight: 700,
-                    color: "var(--text-secondary)",
-                  }}
-                >
-                  <span>10-Class Calibrated Probability Readout</span>
-                  <span className="tabular">Sum = 100.0%</span>
-                </div>
-
-                <div className="prob-matrix">
-                  {(prediction?.probabilities ?? []).map((item, idx) => {
-                    const pct = item.probability * 100;
-                    return (
-                      <div key={item.class_id} className={`prob-row ${idx === 0 ? "leading" : ""}`}>
-                        <span className="tabular" style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                          {item.class_id}
-                        </span>
-                        <span className="prob-name">{item.label}</span>
-                        <div className="prob-track" aria-hidden="true">
-                          <div
-                            className="prob-fill"
-                            style={{ width: `${Math.max(pct, 1.5)}%` }}
-                          />
-                        </div>
-                        <span className="tabular prob-pct">{pct.toFixed(1)}%</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>

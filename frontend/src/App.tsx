@@ -3,10 +3,11 @@ import { MotionConfig } from "framer-motion";
 import { fetchHealth, fetchModelInfo, fetchSamples } from "./api";
 import { ArchitectureSpec } from "./components/ArchitectureSpec";
 import { BehaviorInspector } from "./components/BehaviorInspector";
-import { BenchmarkExplorer } from "./components/BenchmarkExplorer";
 import { FleetAudit } from "./components/FleetAudit";
 import { Header } from "./components/Header";
 import { HeroStage } from "./components/HeroStage";
+import { HowItWorks } from "./components/HowItWorks";
+import { Reveal } from "./components/Reveal";
 import type { HealthResponse, ModelInfoResponse, SampleItem, ThemeMode } from "./types";
 
 function getInitialTheme(): ThemeMode {
@@ -59,33 +60,34 @@ export function App() {
         />
 
         <main>
-          <HeroStage
-            samples={samples}
-            modelInfo={modelInfo}
-            onInspectSample={(sample) => setSelectedSample(sample)}
-          />
+          <HeroStage modelInfo={modelInfo} />
 
-          <BehaviorInspector
-            samples={samples}
-            externalSample={selectedSample}
-          />
+          <Reveal>
+            <BehaviorInspector
+              samples={samples}
+              externalSample={selectedSample}
+            />
+          </Reveal>
 
-          <FleetAudit
-            samples={samples}
-            onInspectSample={(sample) => setSelectedSample(sample)}
-          />
+          <Reveal delay={0.04}>
+            <FleetAudit
+              samples={samples}
+              onInspectSample={(sample) => setSelectedSample(sample)}
+            />
+          </Reveal>
 
-          <BenchmarkExplorer modelInfo={modelInfo} />
+          <Reveal delay={0.04}>
+            <ArchitectureSpec modelInfo={modelInfo} />
+          </Reveal>
 
-          <ArchitectureSpec modelInfo={modelInfo} />
+          <Reveal delay={0.04}>
+            <HowItWorks />
+          </Reveal>
         </main>
 
         <footer className="site-footer">
           <div className="container footer-inner">
-            <span>
-              VigilDrive · 10-Class Distracted Driver Recognition &amp; Grad-CAM++ XAI (State Farm
-              Driver-Disjoint Benchmark)
-            </span>
+            <span>VigilDrive · 10-Class Distracted Driver Detection</span>
             <a href="#top" style={{ fontWeight: 600 }}>
               Back to top
             </a>
