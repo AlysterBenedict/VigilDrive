@@ -19,12 +19,17 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
   const [mode, setMode] = useState<ModelMode>("ensemble");
   const [tta, setTta] = useState(false);
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [activeFile, setActiveFile] = useState<File | null>(null);
+  const [samplePreviewUrl, setSamplePreviewUrl] = useState<string | null>(null);
+  const [sampleFile, setSampleFile] = useState<File | null>(null);
   const [selectedSampleFn, setSelectedSampleFn] = useState<string | null>(null);
+
+  const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState<string | null>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
+  const [samplePrediction, setSamplePrediction] = useState<PredictionResponse | null>(null);
+  const [uploadPrediction, setUploadPrediction] = useState<PredictionResponse | null>(null);
+  const [webcamPrediction, setWebcamPrediction] = useState<PredictionResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +44,14 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
+  const activeFile = tab === "upload" ? uploadedFile : sampleFile;
+  const prediction =
+    tab === "upload"
+      ? uploadPrediction
+      : tab === "webcam"
+        ? webcamPrediction
+        : samplePrediction;
+
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
@@ -48,7 +61,10 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
   }, [tta]);
 
   const runInference = useCallback(
-    async (file: File, opts: { mode: ModelMode; tta: boolean }) => {
+    async (
+      file: File,
+      opts: { mode: ModelMode; tta: boolean; target: "samples" | "upload" }
+    ) => {
       setLoading(true);
       setError(null);
       try {
@@ -57,7 +73,11 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
           tta: opts.tta,
           gradcam: false,
         });
-        setPrediction(res);
+        if (opts.target === "upload") {
+          setUploadPrediction(res);
+        } else {
+          setSamplePrediction(res);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Prediction failed.");
       } finally {
@@ -70,11 +90,15 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
   const loadSample = useCallback(
     async (sample: SampleItem) => {
       setSelectedSampleFn(sample.filename);
-      setPreviewUrl(sample.url);
+      setSamplePreviewUrl(sample.url);
       try {
         const file = await fetchSampleBlob(sample.url, sample.filename);
-        setActiveFile(file);
-        await runInference(file, { mode: modeRef.current, tta: ttaRef.current });
+        setSampleFile(file);
+        await runInference(file, {
+          mode: modeRef.current,
+          tta: ttaRef.current,
+          target: "samples",
+        });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load sample image.");
       }
@@ -83,11 +107,11 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
   );
 
   useEffect(() => {
-    if (samples.length > 0 && !activeFile && !externalSample) {
+    if (samples.length > 0 && !sampleFile && !externalSample) {
       const initial = samples.find((s) => s.true_class_id === "c1") ?? samples[0];
       void loadSample(initial);
     }
-  }, [samples, activeFile, externalSample, loadSample]);
+  }, [samples, sampleFile, externalSample, loadSample]);
 
   useEffect(() => {
     if (externalSample) {
@@ -99,7 +123,7 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
 
   useEffect(() => {
     if (tab !== "webcam" && activeFile) {
-      void runInference(activeFile, { mode, tta });
+      void runInference(activeFile, { mode, tta, target: tab });
     }
   }, [mode, tta]);
 
@@ -108,11 +132,22 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     const url = URL.createObjectURL(file);
     objectUrlRef.current = url;
-    setSelectedSampleFn(null);
-    setPreviewUrl(url);
-    setActiveFile(file);
+    setUploadedPreviewUrl(url);
+    setUploadedFile(file);
     setTab("upload");
-    void runInference(file, { mode: modeRef.current, tta: ttaRef.current });
+    void runInference(file, { mode: modeRef.current, tta: ttaRef.current, target: "upload" });
+  };
+
+  const clearUploadedFile = () => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+    setUploadedPreviewUrl(null);
+    setUploadedFile(null);
+    setUploadPrediction(null);
+    setError(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const stopWebcam = useCallback(() => {
@@ -179,7 +214,7 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
               gradcam: false,
             });
             if (!cancelled) {
-              setPrediction(res);
+              setWebcamPrediction(res);
               setError(null);
             }
           } catch (err) {
@@ -261,6 +296,17 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
               </button>
             </div>
 
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleUploadedFile(f);
+              }}
+            />
+
             <div className="viewport-stage">
               {tab === "webcam" ? (
                 <>
@@ -318,14 +364,74 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
                     </button>
                   )}
                 </>
-              ) : previewUrl ? (
-                <img src={previewUrl} alt="Cabin frame under inspection" />
+              ) : tab === "upload" ? (
+                uploadedPreviewUrl ? (
+                  <img src={uploadedPreviewUrl} alt="Uploaded driver frame under inspection" />
+                ) : (
+                  <div
+                    className={`viewport-dropzone ${dragging ? "dragging" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Upload a driver image"
+                    onClick={() => fileInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragging(true);
+                    }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragging(false);
+                      const f = e.dataTransfer.files?.[0];
+                      if (f) handleUploadedFile(f);
+                    }}
+                  >
+                    <svg
+                      className="viewport-dropzone-icon"
+                      width="32"
+                      height="32"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <h3 className="viewport-dropzone-title">Upload a driver image</h3>
+                    <p className="viewport-dropzone-desc">
+                      Drop a JPEG, PNG, or WebP frame here, or browse from your device.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fileInputRef.current?.click();
+                      }}
+                    >
+                      Browse file
+                    </button>
+                  </div>
+                )
+              ) : samplePreviewUrl ? (
+                <img src={samplePreviewUrl} alt="Cabin frame under inspection" />
               ) : (
-                <span style={{ color: "var(--fg-muted)" }}>Select a sample or drop an image</span>
+                <span style={{ color: "var(--fg-muted)" }}>Select a sample frame</span>
               )}
             </div>
 
-            {tab === "upload" && (
+            {tab === "upload" && uploadedPreviewUrl && (
               <div
                 className={`dropzone-area ${dragging ? "dragging" : ""}`}
                 onDragOver={(e) => {
@@ -341,26 +447,25 @@ export function BehaviorInspector({ samples, externalSample }: BehaviorInspector
                 }}
               >
                 <span style={{ fontSize: "0.88rem", color: "var(--fg-secondary)" }}>
-                  Drop a JPEG, PNG, or WebP image here
+                  Drop another JPEG, PNG, or WebP image to replace
                 </span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  style={{ display: "none" }}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) handleUploadedFile(f);
-                  }}
-                />
-                <button
-                  type="button"
-                  className="btn-outline"
-                  style={{ padding: "0.45rem 1rem", fontSize: "0.84rem" }}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  Browse file
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={clearUploadedFile}
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    style={{ padding: "0.45rem 1rem", fontSize: "0.84rem" }}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Browse file
+                  </button>
+                </div>
               </div>
             )}
 

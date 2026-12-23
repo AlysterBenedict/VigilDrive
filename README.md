@@ -72,10 +72,10 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ### 2. Start the Frontend (`React + TypeScript + Vite`)
 
 ```powershell
-$env:PATH = "C:\Users\bened\tools\node-v24.22.1;" + $env:PATH
-cd frontend
-npm run dev -- --host 127.0.0.1 --port 5173
+.\start-frontend.ps1
 ```
+
+*(You can also run `.\start-frontend.ps1 build` or `.\start-frontend.ps1 preview`. The script automatically picks up `C:\Users\bened\tools\node-v24.22.1` without needing to paste `$env:PATH`.)*
 
 Then open **http://127.0.0.1:5173** in your browser.
 
